@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This project aimed to build and evaluate machine learning models for predicting passenger survival on the Titanic using the classic Kaggle dataset. Three models—Logistic Regression, Random Forest, and Decision Tree—were implemented, evaluated, and optimized through feature engineering and hyperparameter tuning. The optimized Decision Tree model achieved the highest accuracy of **84.36%**. Feature importance analysis revealed that sex, fare, and age are the most influential factors in survival. The results demonstrate that with proper preprocessing and careful tuning, reliable predictions can be achieved, aligning with historical accounts of the disaster.
+This project aimed to build and evaluate machine learning models for predicting passenger survival on the Titanic using the classic Kaggle dataset. Three models—Logistic Regression, Random Forest, and Decision Tree—were implemented, evaluated, and optimized through feature engineering and hyperparameter tuning. The tuned Decision Tree achieved the highest test-set accuracy (**84.36%**), while Random Forest had the highest AUC-ROC (0.91) and mean cross-validation accuracy (82.72%). In the baseline Random Forest, sex, fare, and age had the highest feature importance.
 
 ---
 
@@ -10,7 +10,7 @@ This project aimed to build and evaluate machine learning models for predicting 
 
 The RMS Titanic sank on its maiden voyage in 1912 after colliding with an iceberg, resulting in the loss of over 1,500 lives among the 2,224 passengers and crew. This tragic event has become one of history's most famous maritime disasters, and the passenger data has become a classic benchmark dataset in machine learning.
 
-The primary objective of this project is to build a predictive model that can determine whether a given passenger would survive based on features such as age, gender, ticket class, fare, and family relations. Such analysis not only provides insights into survival patterns during emergencies but also serves as a comprehensive exercise in executing the full data science pipeline—from data cleaning and exploration to model deployment and evaluation.
+The primary objective of this project is to build a predictive model that can determine whether a given passenger would survive based on features such as age, gender, ticket class, fare, and family relations. Such analysis not only provides insights into survival patterns during emergencies but also serves as a comprehensive exercise in executing the full data science pipeline—from data cleaning and exploration to modelling and evaluation.
 
 ---
 
@@ -78,7 +78,7 @@ This accounts for the passenger themselves and may reflect the survival advantag
 
 ### 3.5. Feature Scaling
 
-To ensure models sensitive to feature magnitudes (e.g., Logistic Regression) perform optimally, all numeric features were standardized using `StandardScaler` (zero mean, unit variance).
+To ensure models sensitive to feature magnitudes (e.g., Logistic Regression) perform optimally, all features were standardized using `StandardScaler` (zero mean, unit variance).
 
 ---
 
@@ -126,11 +126,11 @@ For each model, a grid search (`GridSearchCV`) with 5‑fold cross‑validation 
 | Logistic Regression | 79.89% | 79.33% |
 | Decision Tree | 79.33% | **84.36%** |
 
-Hyperparameter tuning significantly improved the Decision Tree, making it the best-performing model. This improvement underscores the importance of limiting tree depth and setting appropriate leaf size to prevent overfitting.
+Note: the Random Forest and Logistic Regression baselines were trained before `FamilySize` was added, while the Decision Tree baseline includes it, so baseline figures are not a like-for-like comparison. After tuning, the Decision Tree had the highest test-set accuracy.
 
 ### 5.2. Feature Importance Analysis
 
-Using the Random Forest model (which provides built-in feature importance), the top contributors to survival prediction were:
+Using the baseline (untuned) Random Forest with `FamilySize`, the top contributors to survival prediction were:
 
 | Rank | Feature | Importance |
 |------|---------|------------|
@@ -143,25 +143,25 @@ Using the Random Forest model (which provides built-in feature importance), the 
 | 7 | Embarked | 3.18% |
 | 8 | Parch | 2.49% |
 
-**Interpretation:** Sex, fare, and age emerged as the most influential factors, aligning with historical evidence: women, children, and wealthier passengers had higher survival rates.
+**Interpretation:** Sex, fare, and age had the highest importance. These scores do not show the direction of an effect or prove causation.
 
 ### 5.3. ROC-AUC Evaluation
 
 ROC curves for all optimised models were plotted:
 
-- **Random Forest:** AUC ≈ 0.88
-- **Logistic Regression:** AUC ≈ 0.87
-- **Decision Tree:** AUC ≈ 0.89
+- **Random Forest:** AUC ≈ 0.91
+- **Logistic Regression:** AUC ≈ 0.88
+- **Decision Tree:** AUC ≈ 0.87
 
-All models exhibited strong discriminative ability, with the Decision Tree achieving the highest AUC, confirming its superior performance.
+Random Forest had the highest AUC.
 
 ### 5.4. Confusion Matrices
 
-Confusion matrices for each model showed that the Decision Tree made the fewest classification errors, particularly in correctly identifying deceased passengers (class 0), outperforming the other two models.
+On the 179-sample test set, the tuned Decision Tree made the fewest errors (28), followed by Random Forest (31) and Logistic Regression (37). The Decision Tree identified the most survivors correctly (57 of 74). Random Forest identified the most non-survivors correctly (95 of 105, compared with 94 for the Decision Tree).
 
 ### 5.5. Cross-Validation Stability
 
-Mean cross‑validation accuracies (5‑fold CV) for the tuned models:
+Mean cross‑validation accuracies (5‑fold CV on the training set) for the tuned models:
 
 | Model | Mean CV Accuracy | Std Deviation |
 |-------|------------------|---------------|
@@ -169,31 +169,27 @@ Mean cross‑validation accuracies (5‑fold CV) for the tuned models:
 | Logistic Regression | 80.05% | ±2.67% |
 | Decision Tree | 81.47% | ±1.51% |
 
-The Decision Tree not only achieved the highest test accuracy but also showed the lowest variance, indicating greater stability and generalisation capability.
+Random Forest had the highest mean CV accuracy. The Decision Tree had the lowest standard deviation, meaning its scores varied least between folds; this alone does not show better generalisation.
 
 ---
 
 ## 6. Discussion
 
-### 6.1. Why the Decision Tree Excelled After Tuning
+### 6.1. Comparing the Models
 
-While Random Forest typically outperforms a single decision tree due to its ensemble nature, the Decision Tree surpassed it after hyperparameter tuning. Possible reasons include:
-- Careful tuning (limiting depth, increasing leaf samples) mitigated overfitting.
-- The dataset is relatively small; simpler models can capture patterns more effectively.
-- Random Forest, despite being robust, may introduce noise in this specific dataset.
+No single model led on every metric. The Decision Tree had the highest test accuracy, while Random Forest had the highest AUC and mean CV accuracy. Because the models were compared on the same test set, the Decision Tree's lead may not hold on new data.
 
-### 6.2. Alignment with Domain Knowledge
+### 6.2. Relation to Historical Context
 
-The high importance of `Sex`, `Fare`, and `Age` matches historical accounts and previous studies:
-- **Sex:** Women and children were prioritised during evacuation.
-- **Fare (as a proxy for class):** First‑class passengers had better access to lifeboats.
-- **Age:** Children had higher survival chances.
+The importance of `Sex`, `Fare`, and `Age` is plausible given historical accounts of the evacuation. This project did not separately analyse survival rates by age group or fare, so it does not establish these explanations.
 
 ### 6.3. Limitations
 
 - **Dataset Size:** With only 891 records, the dataset is limited for more complex models.
 - **Limited Features:** Important details (e.g., exact cabin location, family relations beyond immediate relatives) were unavailable.
 - **Simplistic Imputation:** Using median for age and dropping Cabin may discard useful information.
+- **Preprocessing Order:** Age and Embarked were imputed before the train/test split; imputation values should be learned from training data only.
+- **Evaluation:** No separate final hold-out set was kept after comparing models on the test set.
 - **Classical Models Only:** Advanced boosting methods (XGBoost, LightGBM) were not explored.
 
 ---
@@ -202,7 +198,7 @@ The high importance of `Sex`, `Fare`, and `Age` matches historical accounts and 
 
 ### 7.1. Conclusion
 
-This project successfully built and evaluated three machine learning models for Titanic survival prediction. After rigorous preprocessing, feature engineering, and hyperparameter optimisation, the Decision Tree model achieved the best accuracy of **84.36%**. Feature importance analysis confirmed that gender, fare, and age are the dominant survival factors, consistent with historical narratives. The results demonstrate that a well‑tuned decision tree can be highly effective for this classic classification problem.
+This project successfully built and evaluated three machine learning models for Titanic survival prediction. After rigorous preprocessing, feature engineering, and hyperparameter optimisation, the tuned Decision Tree achieved the highest test-set accuracy (**84.36%**), while Random Forest led on AUC-ROC and mean cross-validation accuracy. Sex, fare, and age had the highest importance in the baseline Random Forest. The results show why several evaluation metrics should be considered when comparing models.
 
 ### 7.2. Suggested Enhancements
 

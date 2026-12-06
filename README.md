@@ -4,7 +4,7 @@ A comprehensive machine learning project that predicts passenger survival on the
 
 ## Executive Summary
 
-This project builds and evaluates three machine learning models (Logistic Regression, Random Forest, and Decision Tree) to predict passenger survival on the Titanic. After careful preprocessing, feature engineering, and hyperparameter tuning, the **Decision Tree achieved the highest accuracy of 84.36%**. Feature importance analysis revealed that **sex, fare, and age** are the most influential factors in survival prediction. For detailed findings and methodology, see the [REPORT.md](REPORT.md).
+This project builds and evaluates three machine learning models (Logistic Regression, Random Forest, and Decision Tree) to predict passenger survival on the Titanic. After careful preprocessing, feature engineering, and hyperparameter tuning, the **Decision Tree achieved the highest test-set accuracy (84.36%)**, while **Random Forest had the highest AUC-ROC (0.91) and mean cross-validation accuracy (82.72%)**. In the baseline Random Forest, **sex, fare, and age** had the highest feature importance. For detailed findings and methodology, see the [REPORT.md](REPORT.md).
 
 ## Overview
 
@@ -27,21 +27,21 @@ The RMS Titanic sank in 1912, resulting in the loss of over 1,500 lives. This tr
 
 ### Model Performance After Hyperparameter Tuning
 
-| Model | Accuracy | AUC-ROC | Cross-Val Std Dev |
-|-------|----------|---------|-------------------|
-| **Decision Tree** | **84.36%** | **0.89** | **±1.51%** |
-| Random Forest | 82.68% | 0.88 | ±2.04% |
-| Logistic Regression | 79.33% | 0.87 | ±2.67% |
+| Model | Test Accuracy | AUC-ROC | Mean CV Accuracy | CV Std Dev |
+|-------|---------------|---------|------------------|------------|
+| Decision Tree | **84.36%** | 0.87 | 81.47% | **±1.51%** |
+| Random Forest | 82.68% | **0.91** | **82.72%** | ±2.04% |
+| Logistic Regression | 79.33% | 0.88 | 80.05% | ±2.67% |
 
-The Decision Tree model achieved the best performance with the lowest variance, indicating superior generalization.
+No single model led on every metric. Cross-validation was run on the training set.
 
-### Feature Importance (Top 5)
+### Feature Importance (Top 5, baseline Random Forest)
 
-1. **Sex** (26.84%) — Gender was the strongest survival predictor
-2. **Fare** (26.84%) — Ticket price/class significance  
-3. **Age** (24.88%) — Age demographics impact
-4. **Pclass** (7.25%) — Ticket class influence
-5. **FamilySize** (4.84%) — Traveling with family effects
+1. **Sex** (26.84%)
+2. **Fare** (26.84%)
+3. **Age** (24.88%)
+4. **Pclass** (7.25%)
+5. **FamilySize** (4.84%)
 
 ## Project Structure
 
@@ -68,8 +68,8 @@ titanic/
 
 ### Step 1: Clone the Repository
 ```bash
-git clone <your-repo-url>
-cd titanic
+git clone https://github.com/Mhyahs/Titanic-survival-prediction-ML-project.git
+cd Titanic-survival-prediction-ML-project
 ```
 
 ### Step 2: Install Dependencies
@@ -129,6 +129,8 @@ python analysis.py
 - Captures effects of traveling with family on survival
 
 ### Model Selection & Training
+Note: the Random Forest and Logistic Regression baselines were trained before `FamilySize` was added, while the Decision Tree baseline includes it, so baseline figures are not a like-for-like comparison.
+
 **Three classification algorithms**:
 1. **Logistic Regression** – Linear baseline model
 2. **Random Forest** – Ensemble tree-based model (100+ trees)
@@ -154,27 +156,20 @@ The notebook includes the following visualizations:
 - **ROC-AUC Curves** – Model discrimination performance
 - **Cross-Validation Distributions** – Model stability boxplots
 - **Model Accuracy Comparison** – Before/after tuning comparison chart
-- **Survival Distribution** – Target variable statistics
 
 ## Results Interpretation
 
-### Why Decision Tree Excelled
-Despite Random Forest typically outperforming single decision trees, the Decision Tree achieved the highest accuracy after tuning due to:
-- Careful hyperparameter selection (limiting depth, increasing leaf samples) mitigated overfitting
-- Small dataset size (891 samples) favors simpler, interpretable models
-- Ensemble methods can introduce noise in limited-sample scenarios
+The tuned Decision Tree made the fewest errors on the 179-sample test set. Because the models were compared on this same set, and Random Forest scored higher in cross-validation and AUC-ROC, this lead may not hold on new data.
 
-### Domain Alignment
-Feature importance findings align with historical evidence:
-- **Sex**: Women and children were prioritized during evacuation ("women and children first")
-- **Fare**: First-class passengers had better access to lifeboats and crew assistance
-- **Age**: Children had higher survival chances due to evacuation priority
+Feature importance shows how much the baseline Random Forest relied on each feature. It does not show the direction of an effect or prove causation.
 
 ## Limitations
 
 - **Dataset Size**: Only 891 records; limited for very complex models
 - **Feature Scope**: Missing potentially important details (cabin location, lifeboat assignments, crew data)
 - **Imputation Strategy**: Median imputation for Age and dropping Cabin may discard useful information
+- **Preprocessing Order**: Age and Embarked were imputed before the train/test split; imputation values should be learned from training data only
+- **Evaluation**: No separate final hold-out set was kept after comparing models on the test set
 - **Model Diversity**: Limited to classical ML models; advanced boosting methods not explored
 - **Generalization**: Results specific to Titanic dataset; may not apply to other maritime disasters
 
@@ -238,10 +233,6 @@ Feel free to fork this repository, submit issues, or propose enhancements. This 
 - **Dataset**: [Kaggle Titanic Competition](https://www.kaggle.com/c/titanic)
 - **Data Source**: [DataScienceDojo Repository](https://github.com/datasciencedojo/datasets)
 - **Scikit-learn Documentation**: [scikit-learn.org](https://scikit-learn.org/)
-
-## License
-
-This project is open source and available for educational and research purposes.
 
 ---
 
